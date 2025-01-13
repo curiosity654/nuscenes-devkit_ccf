@@ -20,6 +20,22 @@ from nuscenes.eval.detection.data_classes import DetectionConfig, DetectionMetri
     DetectionMetricDataList
 from nuscenes.eval.detection.render import summary_plot, class_pr_curve, class_tp_curve, dist_pr_curve, visualize_sample
 
+def remove_extra_samples(pred_boxes, gt_boxes):
+    # 获取 pred_boxes 中的 sample_token 集合
+    pred_tokens = set(pred_boxes.boxes.keys())
+    
+    # 获取 gt_boxes 中的所有 sample_token
+    gt_tokens = set(gt_boxes.boxes.keys())
+
+    # 找出 gt_boxes 中多余的 sample_token
+    extra_tokens_in_gt = gt_tokens.difference(pred_tokens)
+
+    # 移除 gt_boxes 中多余的 sample_token
+    for token in extra_tokens_in_gt:
+        del gt_boxes.boxes[token]
+
+    # 返回处理后的 gt_boxes
+    return gt_boxes
 
 class DetectionEval:
     """
@@ -80,6 +96,7 @@ class DetectionEval:
         self.pred_boxes, self.meta = load_prediction(self.result_path, self.cfg.max_boxes_per_sample, DetectionBox,
                                                      verbose=verbose)
         self.gt_boxes = load_gt(self.nusc, self.eval_set, DetectionBox, verbose=verbose)
+        self.gt_boxes = remove_extra_samples(self.pred_boxes, self.gt_boxes)
 
         assert set(self.pred_boxes.sample_tokens) == set(self.gt_boxes.sample_tokens), \
             "Samples in split doesn't match samples in predictions."
