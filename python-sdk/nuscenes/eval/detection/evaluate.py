@@ -21,20 +21,15 @@ from nuscenes.eval.detection.data_classes import DetectionConfig, DetectionMetri
 from nuscenes.eval.detection.render import summary_plot, class_pr_curve, class_tp_curve, dist_pr_curve, visualize_sample
 
 def remove_extra_samples(pred_boxes, gt_boxes):
-    # 获取 pred_boxes 中的 sample_token 集合
     pred_tokens = set(pred_boxes.boxes.keys())
     
-    # 获取 gt_boxes 中的所有 sample_token
     gt_tokens = set(gt_boxes.boxes.keys())
 
-    # 找出 gt_boxes 中多余的 sample_token
     extra_tokens_in_gt = gt_tokens.difference(pred_tokens)
 
-    # 移除 gt_boxes 中多余的 sample_token
     for token in extra_tokens_in_gt:
         del gt_boxes.boxes[token]
 
-    # 返回处理后的 gt_boxes
     return gt_boxes
 
 class DetectionEval:
